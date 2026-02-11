@@ -1,0 +1,88 @@
+npm init
+
+dependencies
+npm i express
+npm i mongoose
+npm i nanoid
+npm i nodemon
+npm i ejs
+
+create file index.js, connection.js ( to establish the connection with the database)
+create folder routes, controllers, models, views (for .ejs files), service (for auth.js), middlewares
+
+nanoid, shortid (not working)
+
+server side rendering with ejs
+when server returns the html (front) it is called server side rendering
+
+templating engines? ejs, pugjs, handlebars , these do server side rendering 
+
+ejs (embedded javascript templating)
+these are like html files, but we can use loops and conditional statements inside them
+
+app.set("view engine", "ejs"); // it tells the nodejs we are using ejs.
+app.set("views", path.resolve("./views"));	//it tells the location of the ejs files to nodejs
+const path = require("path")
+
+res.render("<name of ejs file>")  //to render the frontend
+
+we can send data with this render() method to ejs file
+res.render("<name of ejs file>", {key1: value1, key2: value2,...})
+
+we can directly use these values inside ejs file
+ex: return res.render("home", {urls: allUrls,})
+    <% urls.forEach(url => { %> <li> <%= url.shortId %> </li> <% }) %>
+
+Inside views folder we create files with .ejs extension. ex: home.ejs 
+
+"ejs language support" extension for vscode
+
+in our ejs files we can also access the values send through render() method using locals object. locals stores the data coming from backend. 
+
+Authentication
+
+authentication patterns (statefull (which maintains state or data on server side), stateless (which has no state, no state is maintained on server))
+state is nothing but data (in key:value pair)
+
+working of stateful
+1 client gives username and password to sever
+2. server gives session uid
+3. client make request and sends this uid along with it.
+4. server checks uid to find out who the client is and whether he is allowed to do this request. If yes it fulfills the request.
+
+how to transfer uid?	using cookies or response or headers
+in rest api headers are mostly used. In sever side rendering (like ejs) we can use cookies.
+
+In express Auth Middleware checks for cookie value or uid. if it is valid it calls next() otherwise it rejects the request
+
+npm i uuid  //to create session id
+const {v4: uuidv4} = require("uuid")
+const sessionId  = uuidv4();
+
+we can create cookies by using cookie() method
+res.cookie("cookie_name", "id generated using uuidv4");
+
+to read cookie
+req.cookies.<"cookie_name">
+
+Inspect -> Application -> Cookies
+
+npm i cookie-parser
+const cookieParser = require("cookie-parser")
+app.use(cookieParser());
+
+inline-middlewares?
+app.use("/url", restrictToLoggedInUsers, urlRoute)
+
+
+stateless
+npm i jsonwebtoken
+
+to create a token
+jwt.sign({_id: user._id, email: user.email}, secretKey, {expiresIn: '1h'})
+jwt.sign({payload}, secretKey, {optional(s)})
+
+to verify a token
+return jwt.verify(token, secretKey)
+
+visit jwt.io, create a token there using secretKey and payload. Inside payload create a random user which is not present in our DB. Copy the generated token to the browser cookie. And when you will refresh the page localhost:3000 you will be automatically login with the user that doesn't even exists.
